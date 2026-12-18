@@ -16,3 +16,20 @@ jobs:
       - run: python3 tools/check_data.py "$BASE"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - uses: actions/checkout@v4
+        with:
+          repository: ShipBit/wingman-ai
+          ref: develop
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Replay against Core once the 3.3 reader lands on develop
+        run: |
+          if [ ! -f core/services/sc_telemetry/field_events.py ]; then
+            echo "::notice::Core develop does not yet include the 3.3 telemetry reader"
+            exit 0
+          fi
+          python -m pip install 'protobuf>=5.29,<7' 'pydantic>=2' fastapi regex aiohttp
+          PYTHONPATH=core python tools/replay.py core

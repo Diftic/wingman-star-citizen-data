@@ -15,8 +15,20 @@ Maintained by Mallachi. Owned by ShipBit.
 | `gamelog/tools/build_item_names.py` | Builds `item_names.json` from the game's localization (and optional item records) | — |
 | `telemetry/research/` | Mallachi's field test of the telemetry stream (Star Citizen 4.10.2) and the tools from it | — |
 
-Telemetry data for the official Star Citizen Telemetry API (schema per game release, event parameters and rules) will
-be added under `telemetry/`.
+`telemetry/events.json` holds the built-in event parameters and field rules. Its baseline matches Wingman 3.3.
+The SDK workflow prepares a review artifact. Run `python tools/build_schema.py /path/to/sdk sc-5.0.4`
+with grpcio-tools installed to build the same files locally. The source checkout must match the release.
+Review the diff, licensing and field-test results before publishing any descriptor or SDK sources.
+The SDK files in the artifact carry their own CIG licence and notice.
+
+A field rule can only emit a report. For example, a rule for a drop in hull health could use
+
+```json
+{"id":"field.hull_low","group":"telemetry_combat","path":"vehicle.health","trigger":"crosses_below","value":0.2,"rearm":0.4,"hold_s":1,"text":"Hull at {percent}%","cooldown_s":60}
+```
+
+With a matching Core checkout, run `PYTHONPATH=../wingman-ai python tools/replay.py ../wingman-ai`.
+Keep recordings local until they are anonymized and cleared for publication.
 
 ## The paths are an API
 
