@@ -282,6 +282,30 @@
       "group": "wallet",
       "text": "The wallet changed by {delta} aUEC, now {balance} aUEC.",
       "cooldown_s": 30
+    },
+    {
+      "id": "location_changed",
+      "group": "on_foot",
+      "text": "The user is now at {place}.",
+      "cooldown_s": 30
+    },
+    {
+      "id": "jurisdiction_changed",
+      "group": "on_foot",
+      "text": "The user entered the jurisdiction of {place}.",
+      "cooldown_s": 30
+    },
+    {
+      "id": "crime_stat_changed",
+      "group": "on_foot",
+      "text": "The user’s CrimeStat is now {rating}.",
+      "cooldown_s": 30
+    },
+    {
+      "id": "objective_changed",
+      "group": "on_foot",
+      "text": "The user’s current objective is {objective}.",
+      "cooldown_s": 30
     }
   ],
   "rules": []
