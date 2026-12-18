@@ -41,3 +41,9 @@ Imported with their history from Mallachi's repositories `Diftic/wingman-ai` (`s
 
 GPL-3.0, like Wingman AI Core. See [LICENSE](LICENSE). Star Citizen® is a trademark of Cloud Imperium Games; this
 project is independent and neither endorsed nor supported by Cloud Imperium Games or Roberts Space Industries.
+
+## Checking a change
+
+Run `python3 tools/check_data.py origin/main` from the repository root before opening a PR.
+The check compares parsed files, so whitespace changes alone do not require a new revision.
+It checks rule IDs and name tables. Core remains responsible for validating rule semantics.
