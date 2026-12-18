@@ -31,7 +31,8 @@ python tools/check_data.py origin/main
 ```
 
 This checks the two Game.log files and the events file against the base, including duplicate JSON keys
-and revision increases. For full rule validation, use a sibling [Wingman AI](https://github.com/ShipBit/wingman-ai)
+and revision increases. CI also loads them with the loaders of Core's production release (`main`) and of
+`develop` (`tools/check_core.py`): every Core that downloads a file must accept it. For full rule validation, use a sibling [Wingman AI](https://github.com/ShipBit/wingman-ai)
 checkout called `wingman-ai` with `services/sc_telemetry/field_events.py` present. Activate its Python
 environment. The [CI workflow](.github/workflows/check-data.yml) lists the minimal replay dependencies.
 The inspector below uses the Core environment including gRPC.

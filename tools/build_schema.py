@@ -15,21 +15,38 @@ from google.protobuf import descriptor_pb2, descriptor_pool
 API = "sc/game/telemetry/v1/api.proto"
 
 
+def _wire(field):
+    """A field as it is read: everything but the options CIG may change within v1 (`deprecated`)."""
+    copy = descriptor_pb2.FieldDescriptorProto()
+    copy.CopyFrom(field)
+    copy.options.ClearField("deprecated")
+    if not copy.options.ListFields():
+        copy.ClearField("options")
+    return copy
+
+
 def preserve_fields(old, new):
-    """Retain removed fields only when explicitly reserved. Reject reused tags."""
+    """Retain removed fields only when explicitly reserved. Reject reused tags.
+
+    Within v1 a patch "can add fields, deprecate fields and reserve the numbers of removed fields" (SCHEMAS.md):
+    deprecation is not a change, a reserved removal is kept in the union, anything else needs a person."""
     messages = {m.name: m for m in new}
     for previous in old:
-        current = messages[previous.name]
+        current = messages.get(previous.name)
+        if current is None:
+            raise ValueError(f"review removal of message {previous.name}")
         names = {field.name: field for field in current.field}
         for field in previous.field:
             if field.name in names:
-                if names[field.name] != field:
+                if _wire(names[field.name]) != _wire(field):
                     raise ValueError(f"review changed field {previous.name}.{field.name}")
                 continue
             n = field.number
             if field.HasField("oneof_index") or any(f.number == n for f in current.field):
                 raise ValueError(f"review removal of {previous.name}.{field.name}")
-            reservation = next(r for r in current.reserved_range if r.start <= n < r.end)
+            reservation = next((r for r in current.reserved_range if r.start <= n < r.end), None)
+            if reservation is None:
+                raise ValueError(f"review removal of {previous.name}.{field.name}: its number is not reserved")
             start, end = reservation.start, reservation.end
             current.reserved_range.remove(reservation)
             if start < n:
